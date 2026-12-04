@@ -29,6 +29,7 @@ import {
   where,
 } from "firebase/firestore";
 import { auth, db, ensureAuthPersistence } from "./firebase";
+import { googleRedirectUrl, isAppleMobileBrowser } from "./lib/googleRedirect";
 import type { Announcement, DirectMessageThread, LiveUser } from "./types/messaging";
 import { toVoidHandler } from "./utils/toVoidHandler";
 import { identify, shortId, track } from "./lib/analytics";
@@ -1846,7 +1847,13 @@ export default function App() {
       method: providerId,
     });
     let provider: GoogleAuthProvider | FacebookAuthProvider | OAuthProvider | null = null;
+    const portalGoogle = providerId === "google" && !isAuthEmulator &&
+      window.location.origin === "https://portal.monsoonfire.com";
     try {
+      if (portalGoogle && isAppleMobileBrowser(navigator)) {
+        window.location.assign(googleRedirectUrl(window.location.href, "start"));
+        return;
+      }
       const persistenceMode = await ensureAuthPersistence();
       if (persistenceMode === "none") {
         setAuthStatus("This browser is limiting sign-in storage. We will try to keep this tab signed in.");
@@ -1895,6 +1902,10 @@ export default function App() {
           reason: getErrorCode(error) || "popup_unavailable",
         });
         setAuthStatus("Popup blocked. Continuing sign-in...");
+        if (portalGoogle) {
+          window.location.assign(googleRedirectUrl(window.location.href, "start"));
+          return;
+        }
         await signInWithRedirect(authClient, provider);
         return;
       }

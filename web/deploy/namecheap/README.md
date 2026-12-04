@@ -75,6 +75,13 @@ The script:
 
 ## Notes
 
+Google sign-in on iOS uses the portal's own `/__/auth/handler` and iframe.
+Register `https://portal.monsoonfire.com/__/auth/handler` alongside the existing
+Google OAuth redirect URI. The Namecheap deploy stages Firebase's current helper
+files automatically. For a manual static upload, run
+`node --input-type=module -e "import {stageFirebaseSignInHelpers} from './scripts/lib/firebase-sign-in-helpers.mjs'; await stageFirebaseSignInHelpers('web/dist')"`
+from the repository root before uploading the build, including the helper directory's .htaccess.
+
 - The staff portal reads `/portal-automation-status.json`. On Namecheap, the
   account's tagged `monsoonfire-portal-automation-status` cron job runs
   `~/portal-status/refresh.py` every 20 minutes under `flock`. Install that script

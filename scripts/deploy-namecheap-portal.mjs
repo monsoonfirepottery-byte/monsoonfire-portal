@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { stageFirebaseSignInHelpers } from "./lib/firebase-sign-in-helpers.mjs";
 import {
   loadPortalAutomationEnv,
   resolveNamecheapSshKeyPath,
@@ -167,6 +168,7 @@ try {
   assertFirebaseApiKeyIsEmbedded(webDist);
 
   cpSync(webDist, stageDir, { recursive: true });
+  await stageFirebaseSignInHelpers(stageDir);
   cpSync(htaccessTemplate, resolve(stageDir, ".htaccess"));
   cpSync(studioBrainBridgeSourceDir, resolve(stageDir, "__studio-brain"), { recursive: true });
   // Use website/.well-known as the single source and mirror both paths for host compatibility.

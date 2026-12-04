@@ -1,0 +1,4 @@
+# Firebase serves these three HTML documents at extensionless URLs.
+<FilesMatch "^(handler|iframe|links)$">
+  ForceType text/html
+</FilesMatch>

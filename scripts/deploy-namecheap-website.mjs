@@ -60,6 +60,10 @@ const stagedRoot = mkdtempSync(join(tmpdir(), "monsoonfire-website-deploy-"));
 const stagedSource = join(stagedRoot, "site");
 cpSync(source, stagedSource, { recursive: true });
 rewritePortalHandoffHost(stagedSource, portalHandoffHost);
+if (source === resolve(repoRoot, "website", "ncsitebuilder")) {
+  // Publish the canonical catalog, even if the staging tree has an older copy.
+  cpSync(resolve(repoRoot, "website", "agent-service-catalog.json"), join(stagedSource, "agent-service-catalog.json"));
+}
 
 let delegate = null;
 let delegateFailure = null;

@@ -2,6 +2,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.tsx";
+import { googleRedirectStep } from "./lib/googleRedirect";
+import { completeGoogleSignIn } from "./completeGoogleSignIn";
 import RootErrorBoundary from "./components/RootErrorBoundary.tsx";
 import RuntimeHardeningChrome from "./components/RuntimeHardeningChrome.tsx";
 
@@ -42,6 +44,7 @@ if (typeof window !== "undefined") {
 }
 
 const root = document.getElementById("root");
+const googleStep = googleRedirectStep(new URL(location.href));
 if (!root) {
   const fallback = document.createElement("div");
   fallback.className = "root-mount-fallback";
@@ -51,6 +54,8 @@ if (!root) {
     <p>Try refreshing. If this keeps happening, contact support and mention code: root-missing.</p>
   `;
   document.body.appendChild(fallback);
+} else if (googleStep) {
+  void completeGoogleSignIn(root, googleStep);
 } else {
   createRoot(root).render(
     <StrictMode>

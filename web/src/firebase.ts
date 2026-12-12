@@ -1,4 +1,5 @@
 import { initializeApp } from "firebase/app";
+import { googleRedirectStep } from "./lib/googleRedirect";
 import {
   browserLocalPersistence,
   browserSessionPersistence,
@@ -41,7 +42,9 @@ const FIREBASE_API_KEY =
 
 const firebaseConfig = {
   apiKey: FIREBASE_API_KEY,
-  authDomain: AUTH_DOMAIN,
+  authDomain: typeof window !== "undefined" && googleRedirectStep(new URL(window.location.href))
+    ? window.location.hostname
+    : AUTH_DOMAIN,
   projectId: "monsoonfire-portal",
   storageBucket: "monsoonfire-portal.firebasestorage.app",
   messagingSenderId: "667865114946",
